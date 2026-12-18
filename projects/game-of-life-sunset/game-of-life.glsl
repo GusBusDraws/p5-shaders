@@ -45,22 +45,26 @@ float getNeighboringCell(int x, int y) {
 }
 
 
-float next(float nLivingNeighbors) {
+float applyGameOfLife(float nLivingNeighbors) {
   float cell = getNeighboringCell(0, 0);
   bool isLiving = cell > 0.5;
 
   // Rules for Conway's Game of Life
   if (isLiving && nLivingNeighbors < 2.0) {
-    // Living cells with fewer than two isLiving neighbours die, as if by underpopulation
+    // UNDERPOPULATION
+    // Living cells with fewer than two living neighbors die
     return 0.0;
   } else if (isLiving && (nLivingNeighbors == 2.0 || nLivingNeighbors == 3.0)) {
-    // Living cells with two or three isLiving neighbours is_living to the next generation
+    // SURVIVAL
+    // Living cells with two or three living neighbors live on to the next generation
     return 1.0;
   } else if (isLiving && nLivingNeighbors > 3.0) {
-    // Living cells with more than three isLiving neighbours dies, as if by overpopulation
+    // OVERPOPULATION
+    // Living cells with more than three living neighbors die
     return 0.0;
   } else if (!isLiving && nLivingNeighbors == 3.0) {
-    // Living cells with exactly three isLiving neighbours become a is_living cell, as if by reproduction
+    // REPRODUCTION
+    // Dead cells with exactly three living neighbors becomes a living cell
     return 1.0;
   }
   return 0.0;
@@ -83,7 +87,7 @@ void main() {
     // Generate a random value per pixel for the first frame
     cell = randomCell(vTexCoord, uSeedDensity);
   } else {
-    cell = float(next(nLivingNeighbors));
+    cell = float(applyGameOfLife(nLivingNeighbors));
     float randomChange = randomCell(vTexCoord, uEvolutionDensity);
     if (nLivingNeighbors >= 1.0 && randomChange == 1.0) {
       cell = 1.0;
