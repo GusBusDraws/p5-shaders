@@ -3,6 +3,7 @@ uniform vec2 uResolution;
 uniform float uTime;
 uniform float uFrame;
 uniform float uCellSize;
+uniform vec2 uCellShift;
 uniform float uSeed;
 uniform float uSeedDensity;
 uniform float uEvolutionDensity;
@@ -28,7 +29,7 @@ float getNeighboringCell(int x, int y) {
   vec2 gridSize = floor(uResolution / uCellSize);
 
   // Find the current cell and its neighboring cell
-  vec2 cell = floor(vTexCoord * uResolution / uCellSize);
+  vec2 cell = floor(vTexCoord * uResolution / uCellSize) + uCellShift;
   vec2 neighborCell = cell + cellOffset;
 
   // Wrap cell coordinates around the grid

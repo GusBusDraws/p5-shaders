@@ -12,9 +12,10 @@ let pulseInterval = 10*generationInterval; // milliseconds
 let lastPulseTime = 0;
 let generation = 0;
 let cellSize = 1.75;
+let cellShift = [-1.0, 1.0];
 let seed;
 let seedDensity = 0.15;
-let evolutionDensity = 0.005; // Keep a balanced amount of living cells
+let evolutionDensity = 0.00; // Keep a balanced amount of living cells
 let gridWidth = w / cellSize;
 let gridHeight = h / cellSize;
 let nColors = 5;
@@ -115,6 +116,7 @@ function draw() {
     golShader.setUniform('uResolution', [gridWidth, gridHeight]);
     golShader.setUniform('uTime', currentTime);
     golShader.setUniform('uCellSize', cellSize);
+    golShader.setUniform("uCellShift", cellShift);
     golShader.setUniform('uSeed', random(1));
     golShader.setUniform('uSeedDensity', seedDensity);
     golShader.setUniform('uEvolutionDensity', evolutionDensity);
