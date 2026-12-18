@@ -10,16 +10,22 @@ uniform float uEvolutionDensity;
 uniform sampler2D uPreviousFrame;
 
 
-float randomCell(vec2 uv, float density) {
+float randomCell(
+  vec2 uv,
+  vec2 resolution,
+  float cellSize,
+  float seed,
+  float density
+) {
   // Convert pixel coordinates into cell coordinates
-  vec2 coord = uv * uResolution;
-  vec2 cell = floor(coord / uCellSize);
+  vec2 coord = uv * resolution;
+  vec2 cell = floor(coord / cellSize);
 
   // Seed randomness with time and a random value
-  float seed = random(cell + uSeed);
+  float sample = random(cell + seed);
 
   // Determine whether the cell should be black or white
-  return step(1.0 - density, seed);
+  return step(1.0 - density, sample);
 }
 
 
@@ -86,10 +92,14 @@ void main() {
   );
   if (float(uFrame) == 1.0) {
     // Generate a random value per pixel for the first frame
-    cell = randomCell(vTexCoord, uSeedDensity);
+    cell = randomCell(
+      vTexCoord, uResolution, uCellSize, uSeed, uSeedDensity
+    );
   } else {
     cell = float(applyGameOfLife(nLivingNeighbors));
-    float randomChange = randomCell(vTexCoord, uEvolutionDensity);
+    float randomChange = randomCell(
+      vTexCoord, uResolution, uCellSize, uSeed, uEvolutionDensity
+    );
     if (nLivingNeighbors >= 1.0 && randomChange == 1.0) {
       cell = 1.0;
     }
