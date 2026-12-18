@@ -1,12 +1,15 @@
 let golShader;
+let edgesShader;
 let lastState;
 let nextState;
 let startTime;
 let w = 800;
 let h = 600;
 // Game of Life parameters
-let generationInterval = 10; // milliseconds
+let generationInterval = 100; // milliseconds
 let lastGenerationTime = 0;
+let pulseInterval = 10*generationInterval; // milliseconds
+let lastPulseTime = 0;
 let generation = 0;
 let cellSize = 1.75;
 let seed;
@@ -27,6 +30,7 @@ function resetSketch() {
   // Reset generation tracking
   generation = 0;
   lastGenerationTime = 0;
+  lastPulseTime = 0;
 
   // Clear both Game of Life framebuffers
   lastState.begin();
@@ -68,6 +72,7 @@ async function setup() {
   let utilsLines = await loadStrings("./shaders/utils.glsl");
   let golLines = await loadStrings("./projects/game-of-life-sunset/game-of-life.glsl");
   let recolorLines = await loadStrings("./projects/game-of-life-sunset/recolor-gol.glsl");
+  let edgesLines = await loadStrings("./projects/game-of-life-sunset/edges-to-gol.glsl");
   let fragHeader = `
 precision highp float;
 #define MAX_COLORS ${nColors}
@@ -76,6 +81,14 @@ precision highp float;
     vertLines.join("\n"),
     fragHeader + "\n" + utilsLines.join("\n") + "\n" + golLines.join("\n"),
   );
+  edgesShader = createShader(
+    vertLines.join("\n"),
+    fragHeader + "\n" + utilsLines.join("\n") + "\n" + edgesLines.join("\n"),
+  );
+  // saveStrings(
+  //   [fragHeader + "\n" + utilsLines.join("\n") + "\n" + edgesLines.join("\n")],
+  //   'temp.txt',
+  // );
   recolorShader = createShader(
     vertLines.join("\n"),
     fragHeader + "\n" + utilsLines.join("\n") + "\n" + recolorLines.join("\n"),
@@ -111,12 +124,39 @@ function draw() {
     resetShader();
     nextState.end();
 
+    // Swap framebuffers
     let temp = lastState;
     lastState = nextState;
     nextState = temp;
 
     generation++;
     lastGenerationTime = currentTime;
+  }
+
+  if (
+    generation > 0 &&
+    currentTime - lastPulseTime >= pulseInterval
+  ) {
+    nextState.begin();
+    clear();
+    shader(edgesShader);
+    edgesShader.setUniform("uFrame", frameCount);
+    edgesShader.setUniform('uTime', currentTime);
+    edgesShader.setUniform('uResolution', [gridWidth, gridHeight]);
+    edgesShader.setUniform('uCellSize', cellSize);
+    edgesShader.setUniform("uTextureSunset", imgSunset);
+    edgesShader.setUniform('uPreviousFrame', lastState);
+    noStroke();
+    rect(-width/2, -height/2, width, height);
+    resetShader();
+    nextState.end();
+
+    // Swap framebuffers
+    let temp = lastState;
+    lastState = nextState;
+    nextState = temp;
+
+    lastPulseTime = currentTime;
   }
 
   recolored.begin()
@@ -132,5 +172,5 @@ function draw() {
   recolored.end()
 
   image(recolored, -width/2, -height/2, width, height);
-  // image(lastState, -width/2, -height/2, width, height);
+  // image(nextState, -width/2, -height/2, width, height);
 }

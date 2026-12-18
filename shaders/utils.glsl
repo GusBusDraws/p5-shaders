@@ -1,13 +1,16 @@
-//  __  __     ______   __     __         ______
-// /\ \/\ \   /\__  _\ /\ \   /\ \       /\  ___\
-// \ \ \_\ \  \/_/\ \/ \ \ \  \ \ \____  \ \___  \
-//  \ \_____\    \ \_\  \ \_\  \ \_____\  \/\_____\
-//   \/_____/     \/_/   \/_/   \/_____/   \/_____/
-//
+//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//
+//  __  __     ______   __     __         ______    //
+// /\ \/\ \   /\__  _\ /\ \   /\ \       /\  ___\   //
+// \ \ \_\ \  \/_/\ \/ \ \ \  \ \ \____  \ \___  \  //
+//  \ \_____\    \ \_\  \ \_\  \ \_____\  \/\_____\ //
+//   \/_____/     \/_/   \/_/   \/_____/   \/_____/ //
+//                                                  //
+//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//
 
-// Standard GLSL pseudo-random function
-// Helpful dscription: https://www.davepagurek.com/blog/shader-random/
 float random(vec2 uv) {
+  // Standard GLSL pseudo-random function
+  // Helpful description: https://www.davepagurek.com/blog/shader-random/
+  // --------------------------------------------------------------------
   return fract(
     sin(dot(uv, vec2(12.9898, 78.233)))
     * 43758.5453123
@@ -63,18 +66,20 @@ vec4 sampleImage(
 
 
 vec3 rgbToHsv(vec3 c) {
-  vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+  // Convert an RGB image to HSV (hue, saturation, value) space.
+  // -----------------------------------------------------------
+  vec4 k = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
 
   vec4 p = mix(
-    vec4(c.bg, K.wz),
-    vec4(c.gb, K.xy),
-    step(c.b, c.g)
+    vec4(c.bg, k.wz),
+    vec4(c.gb, k.xy),
+    step(c.b,  c.g)
   );
 
   vec4 q = mix(
     vec4(p.xyw, c.r),
-    vec4(c.r, p.yzx),
-    step(p.x, c.r)
+    vec4(c.r,   p.yzx),
+    step(p.x,   c.r)
   );
 
   float d = q.x - min(q.w, q.y);
@@ -85,4 +90,48 @@ vec3 rgbToHsv(vec3 c) {
     d / (q.x + e),
     q.x
   );
+}
+
+
+float getLuminance(sampler2D tex, vec2 coord, vec2 offset) {
+  // Get luminance using RGB visual brightness weights.
+  // --------------------------------------------------
+  vec3 rgb = texture2D(tex, coord + offset).rgb;
+  return dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+}
+
+
+float sobel(sampler2D tex, vec2 coord, vec2 texelSize, float threshold) {
+  // Perform edge detection on an image using the Sobel filter.
+  // ----------------------------------------------------------
+  // Get luminance value for each neighbor
+  float topLeft      = getLuminance(tex, coord, vec2(-texelSize.x, -texelSize.y));
+  float topCenter    = getLuminance(tex, coord, vec2( 0.0,         -texelSize.y));
+  float topRight     = getLuminance(tex, coord, vec2( texelSize.x, -texelSize.y));
+  float midLeft      = getLuminance(tex, coord, vec2(-texelSize.x,  0.0));
+  float midRight     = getLuminance(tex, coord, vec2( texelSize.x,  0.0));
+  float bottomLeft   = getLuminance(tex, coord, vec2(-texelSize.x,  texelSize.y));
+  float bottomCenter = getLuminance(tex, coord, vec2( 0.0,          texelSize.y));
+  float bottomRight  = getLuminance(tex, coord, vec2( texelSize.x,  texelSize.y));
+
+  // Apply Sobel kernels for horizontal (gx) and vertical (gy) gradients
+  float gx = (
+    -topLeft - 2.0 * midLeft  - bottomLeft +
+    topRight + 2.0 * midRight + bottomRight
+  );
+  float gy = (
+    -topLeft   - 2.0 * topCenter    - topRight +
+    bottomLeft + 2.0 * bottomCenter + bottomRight
+  );
+
+  // Calculate gradient magnitude
+  float edge = length(vec2(gx, gy));
+
+  // Threshold with step to clean up noise
+  // edge = smoothstep(0.2, 0.5, edge);
+  if (threshold > 0.0) {
+    edge = step(threshold, edge);
+  }
+
+  return edge;
 }

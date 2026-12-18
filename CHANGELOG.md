@@ -1,1 +1,4 @@
 # Changes
+
+## 2026-12-18
+- Add Sobel edge filter shader `edges-to-gol.glsl` to `game-of-life-sunset` project
