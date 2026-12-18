@@ -18,6 +18,25 @@ float random(vec2 uv) {
 }
 
 
+float randomCell(
+  vec2 uv,
+  vec2 resolution,
+  float cellSize,
+  float seed,
+  float density
+) {
+  // Convert pixel coordinates into cell coordinates
+  vec2 coord = uv * resolution;
+  vec2 cell = floor(coord / cellSize);
+
+  // Seed randomness with time and a random value
+  float sample = random(cell + seed);
+
+  // Determine whether the cell should be black or white
+  return step(1.0 - density, sample);
+}
+
+
 vec4 sampleImage(
   sampler2D tex,
   vec2 uv,
