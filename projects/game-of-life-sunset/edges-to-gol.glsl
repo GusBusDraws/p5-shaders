@@ -1,6 +1,5 @@
 varying vec2 vTexCoord;
 uniform float uFrame;
-uniform float uTime;
 uniform vec2 uResolution;
 uniform float uCellSize;
 uniform float uSeed;

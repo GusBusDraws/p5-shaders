@@ -6,10 +6,10 @@ let startTime;
 let w = 800;
 let h = 600;
 // Game of Life parameters
-let generationInterval = 50; // milliseconds
-let lastGenerationTime = 0;
-let pulseInterval = 15*generationInterval; // milliseconds
-let lastPulseTime = 0;
+let generationInterval = 1; // frames
+let lastGenerationFrame = 1;
+let pulseInterval = 15*generationInterval; // frames
+let lastPulseFrame = 1;
 let generation = 0;
 let cellSize = 4;
 let cellShift = [-1.0, 1.0];
@@ -47,7 +47,7 @@ function resetSketch() {
 async function setup() {
   createCanvas(w, h, WEBGL);
   pixelDensity(1);
-  frameRate(30);
+  frameRate(10);
 
   // Create framebuffers
   lastState = createFramebuffer({
@@ -100,18 +100,16 @@ precision highp float;
 }
 
 function draw() {
-  let currentTime = millis();
   // Only calculate a new generation when the interval has elapsed
   if (
-    generation === 0 ||
-    currentTime - lastGenerationTime >= generationInterval
+    frameCount > 1 ||
+    frameCount - lastGenerationFrame >= generationInterval
   ) {
     nextState.begin();
     clear();
     shader(golShader);
     golShader.setUniform("uFrame", frameCount);
     golShader.setUniform('uResolution', [gridWidth, gridHeight]);
-    golShader.setUniform('uTime', currentTime);
     golShader.setUniform('uCellSize', cellSize);
     golShader.setUniform("uCellShift", cellShift);
     golShader.setUniform('uSeed', random(1));
@@ -129,18 +127,17 @@ function draw() {
     nextState = temp;
 
     generation++;
-    lastGenerationTime = currentTime;
+    lastGenerationFrame = frameCount;
   }
 
   if (
-    generation > 0 &&
-    currentTime - lastPulseTime >= pulseInterval
+    frameCount === 1 ||
+    frameCount - lastPulseFrame >= pulseInterval
   ) {
     nextState.begin();
     clear();
     shader(edgesShader);
     edgesShader.setUniform("uFrame", frameCount);
-    edgesShader.setUniform('uTime', currentTime);
     edgesShader.setUniform('uResolution', [gridWidth, gridHeight]);
     edgesShader.setUniform('uCellSize', cellSize);
     edgesShader.setUniform('uSeed', random(1));
@@ -157,7 +154,7 @@ function draw() {
     lastState = nextState;
     nextState = temp;
 
-    lastPulseTime = currentTime;
+    lastPulseFrame = frameCount;
   }
 
   recolored.begin()
