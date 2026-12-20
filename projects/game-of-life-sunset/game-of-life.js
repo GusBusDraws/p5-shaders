@@ -6,15 +6,16 @@ let startTime;
 let w = 800;
 let h = 600;
 // Game of Life parameters
-let generationInterval = 100; // milliseconds
+let generationInterval = 50; // milliseconds
 let lastGenerationTime = 0;
-let pulseInterval = 10*generationInterval; // milliseconds
+let pulseInterval = 15*generationInterval; // milliseconds
 let lastPulseTime = 0;
 let generation = 0;
-let cellSize = 1.75;
+let cellSize = 4;
 let cellShift = [-1.0, 1.0];
 let seed;
-let seedDensity = 0.15;
+let seedDensity = 0.0;
+let edgeDensity = 0.85;
 let evolutionDensity = 0.00; // Keep a balanced amount of living cells
 let gridWidth = w / cellSize;
 let gridHeight = h / cellSize;
@@ -22,7 +23,7 @@ let nColors = 5;
 let palette;
 // Animation
 let saveAnimation = false;
-let animationName = "gol-sunset-wip-5-evolution.gif";
+let animationName = "gol-sunset-pulse-4-0-85.gif";
 let nSeconds = 10;
 
 function resetSketch() {
@@ -86,10 +87,6 @@ precision highp float;
     vertLines.join("\n"),
     fragHeader + "\n" + utilsLines.join("\n") + "\n" + edgesLines.join("\n"),
   );
-  // saveStrings(
-  //   [fragHeader + "\n" + utilsLines.join("\n") + "\n" + edgesLines.join("\n")],
-  //   'temp.txt',
-  // );
   recolorShader = createShader(
     vertLines.join("\n"),
     fragHeader + "\n" + utilsLines.join("\n") + "\n" + recolorLines.join("\n"),
@@ -146,6 +143,8 @@ function draw() {
     edgesShader.setUniform('uTime', currentTime);
     edgesShader.setUniform('uResolution', [gridWidth, gridHeight]);
     edgesShader.setUniform('uCellSize', cellSize);
+    edgesShader.setUniform('uSeed', random(1));
+    edgesShader.setUniform('uEdgeDensity', edgeDensity);
     edgesShader.setUniform("uTextureSunset", imgSunset);
     edgesShader.setUniform('uPreviousFrame', lastState);
     noStroke();

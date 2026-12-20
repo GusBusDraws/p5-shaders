@@ -12,11 +12,12 @@ uniform sampler2D uPreviousFrame;
 
 float getNeighboringCell(int x, int y) {
   vec2 cellOffset = vec2(float(x), float(y));
-  // Calculate the grid dimensions
-  vec2 gridSize = floor(uResolution / uCellSize);
 
-  // Find the current cell and its neighboring cell
-  vec2 cell = floor(vTexCoord * uResolution / uCellSize) + uCellShift;
+  // Grid dimensions
+  vec2 gridSize = uResolution;
+
+  // Find current cell and neighboring cell
+  vec2 cell = floor(vTexCoord * uResolution) + uCellShift;
   vec2 neighborCell = cell + cellOffset;
 
   // Wrap cell coordinates around the grid
@@ -26,8 +27,7 @@ float getNeighboringCell(int x, int y) {
   );
 
   // Sample the center of the neighboring cell
-  vec2 sampleCoord =
-    (neighborCell + 0.5) * uCellSize / uResolution;
+  vec2 sampleCoord = (neighborCell + 0.5) / uResolution;
 
   return texture2D(uPreviousFrame, sampleCoord).r;
 }
@@ -71,16 +71,16 @@ void main() {
     getNeighboringCell( 1,  0) +
     getNeighboringCell( 1,  1)
   );
+  vec2 cellCoord = floor(vTexCoord * uResolution);
   if (float(uFrame) == 1.0) {
     // Generate a random value per pixel for the first frame
-    cell = randomCell(
-      vTexCoord, uResolution, uCellSize, uSeed, uSeedDensity
-    );
+    cell = randomCell(cellCoord, uSeed, uSeedDensity);
   } else {
     cell = float(applyGameOfLife(nLivingNeighbors));
     float randomChange = randomCell(
-      vTexCoord, uResolution, uCellSize, uSeed, uEvolutionDensity
+      cellCoord, uSeed, uEvolutionDensity
     );
+
     if (nLivingNeighbors >= 1.0 && randomChange == 1.0) {
       cell = 1.0;
     }
