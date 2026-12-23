@@ -1,5 +1,11 @@
 # Changes
 
+## 2026-12-22
+- Add `no-entry-expansion` project
+- Add `masking.glsl` that takes mask values from HTML sliders
+- Add `pattern.glsl` for creating scrolling stripes
+- Add key press listener to `utils.js`
+
 ## 2026-12-19
 - Replace time intervals with frame intervals for more consistent exporting
 
