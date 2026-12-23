@@ -106,7 +106,10 @@ precision highp float;
     // Call udpateValues() when the slider changes
     sliders[name]["slider"].input(updateValues);
   }
-  sliders["uLowerLuminance"]["value"] = 64;
+  let name = "uLowerLuminance"
+  sliders[name]["value"] = 16;
+  sliders[name]["labelStr"] = name + ": " + sliders[name]["value"];
+  sliders[name]["label"].html(sliders[name]["labelStr"]);
 
   if (saveAnimation) {
     saveGif(animationName, nSeconds);
@@ -120,6 +123,7 @@ function draw() {
   patternShader.setUniform("uFrame", frameCount);
   patternShader.setUniform("uWidth", w);
   patternShader.setUniform("uHeight", h);
+  patternShader.setUniform("uTexturePhoto", img);
   noStroke();
   rect(-width/2, -height/2, width, height);
   resetShader();

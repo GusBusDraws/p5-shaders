@@ -3,6 +3,7 @@
 ## 2026-12-23
 - Add `hsvToRgb()` to `shaders/utils.glsl`
 - Add `posterize()` to `shaders/utils.glsl`
+- Replace `no-entry-expansion` stripes with HSV pixel values
 
 ## 2026-12-22
 - Add `no-entry-expansion` project
