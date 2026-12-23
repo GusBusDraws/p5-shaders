@@ -1,7 +1,8 @@
 # Changes
 
 ## 2026-12-23
-- Add `hsvToRgb` to `shaders/utils.glsl`
+- Add `hsvToRgb()` to `shaders/utils.glsl`
+- Add `posterize()` to `shaders/utils.glsl`
 
 ## 2026-12-22
 - Add `no-entry-expansion` project

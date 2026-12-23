@@ -71,21 +71,21 @@ vec4 sampleImage(
 }
 
 
-vec3 rgbToHsv(vec3 c) {
+vec3 rgbToHsv(vec3 texel) {
   // Convert an RGB image to HSV (hue, saturation, value) space.
   // -----------------------------------------------------------
   vec4 k = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
 
   vec4 p = mix(
-    vec4(c.bg, k.wz),
-    vec4(c.gb, k.xy),
-    step(c.b,  c.g)
+    vec4(texel.bg, k.wz),
+    vec4(texel.gb, k.xy),
+    step(texel.b,  texel.g)
   );
 
   vec4 q = mix(
-    vec4(p.xyw, c.r),
-    vec4(c.r,   p.yzx),
-    step(p.x,   c.r)
+    vec4(p.xyw,   texel.r),
+    vec4(texel.r, p.yzx),
+    step(p.x,     texel.r)
   );
 
   float d = q.x - min(q.w, q.y);
@@ -99,17 +99,17 @@ vec3 rgbToHsv(vec3 c) {
 }
 
 
-vec3 hsvToRgb(vec3 c) {
+vec3 hsvToRgb(vec3 texel) {
   vec4 k = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
 
   vec3 p = abs(
-    fract(c.xxx + k.xyz) * 6.0 - k.www
+    fract(texel.xxx + k.xyz) * 6.0 - k.www
   );
 
-  return c.z * mix(
+  return texel.z * mix(
     k.xxx,
     clamp(p - k.xxx, 0.0, 1.0),
-    c.y
+    texel.y
   );
 }
 
@@ -155,4 +155,11 @@ float sobel(sampler2D tex, vec2 coord, vec2 texelSize, float threshold) {
   }
 
   return edge;
+}
+
+
+vec3 posterize(vec3 texel, float levels) {
+  vec3 posterized = floor(texel.rgb * levels) / (levels - 1.0);
+  posterized = clamp(texel.rgb, 0.0, 1.0);
+  return posterized;
 }
