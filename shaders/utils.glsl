@@ -99,6 +99,21 @@ vec3 rgbToHsv(vec3 c) {
 }
 
 
+vec3 hsvToRgb(vec3 c) {
+  vec4 k = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+
+  vec3 p = abs(
+    fract(c.xxx + k.xyz) * 6.0 - k.www
+  );
+
+  return c.z * mix(
+    k.xxx,
+    clamp(p - k.xxx, 0.0, 1.0),
+    c.y
+  );
+}
+
+
 float getLuminance(sampler2D tex, vec2 coord, vec2 offset) {
   // Get luminance using RGB visual brightness weights.
   // --------------------------------------------------

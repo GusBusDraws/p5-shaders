@@ -1,5 +1,8 @@
 # Changes
 
+## 2026-12-23
+- Add `hsvToRgb` to `shaders/utils.glsl`
+
 ## 2026-12-22
 - Add `no-entry-expansion` project
 - Add `masking.glsl` that takes mask values from HTML sliders
