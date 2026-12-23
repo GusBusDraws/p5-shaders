@@ -72,3 +72,23 @@ function extractDominantColors(
   }
   return rgbFloats;
 }
+
+function keyPressed() {
+  // Set spacebar to toggle play/pause of drawing loop
+  if (key === ' ') {
+    if (isLooping()) {
+      noLoop();
+      console.log('STOPPED. Press SPACE to resume.')
+    } else {
+      loop();
+      console.log('RESUMED. Press SPACE to stop.')
+    }
+  }
+  if (key === 's') {
+    save("sketch.png");
+    console.log('Frame saved as image.')
+  }
+  if (key === 'r') {
+    resetSketch();
+  }
+}
