@@ -23,19 +23,17 @@ void main() {
 
   // Calculate stripe locations
   // --------------------------
-  float tolerance = 0.0001;
+  vec2 pixelCoord = vTexCoord * vec2(uWidth, uHeight);
   // Forward stripe
-  float coordForwardStripe = floor(
-    (vTexCoord.x + 0.5*vTexCoord.y)*uWidth/colorWidth -
-    uFrame*nStripes/colorWidth
-  ) / nStripes;
-  float xForwardStripe = mod(coordForwardStripe, 1.0);
-  // Backward stripe
-  float coordBackStripe = floor(
-    (vTexCoord.x - 0.5*vTexCoord.y)*uWidth/colorWidth -
-    uFrame*nStripes/colorWidth
-  ) / nStripes;
-  float xBackStripe = mod(coordBackStripe, 1.0);
+  float xForward = (
+    pixelCoord.x + 0.5 * pixelCoord.y - uFrame
+  ) / colorWidth;
+  float stripeForward = mod(floor(xForward), nStripes);
+  // Backwards stripe
+  float xBack = (
+    pixelCoord.x - 0.5 * pixelCoord.y - uFrame
+  ) / colorWidth;
+  float stripeBack = mod(floor(xBack), nStripes);
 
   // Red/Yellow stripes
   // ------------------
@@ -47,38 +45,37 @@ void main() {
   float lowerRedYellowBound = lowerRedYellowSlope*(vTexCoord.x) + 0.457;
   // Create the mask for the top of the Red Yellow stripes
   float upperRedYellowMask = 0.0;
-  if (vTexCoord.y > upperRedYellowBound && vTexCoord.y < midRedYellowBound) {
+  if (
+    vTexCoord.y > upperRedYellowBound &&
+    vTexCoord.y < midRedYellowBound
+  ) {
     upperRedYellowMask = 1.0;
   }
   // Create the mask for the bottom of the Red Yellow stripes
   float lowerRedYellowMask = 0.0;
-  if (vTexCoord.y > midRedYellowBound && vTexCoord.y < lowerRedYellowBound) {
+  if (
+    vTexCoord.y > midRedYellowBound &&
+    vTexCoord.y < lowerRedYellowBound
+  ) {
     lowerRedYellowMask = 1.0;
   }
   // Replace pixels for Red/Yellow stripes
-  if (
-    (
-      upperRedYellowMask == 1.0 &&
-      abs(xForwardStripe - 0.0/nStripes) < tolerance
-    ) ||
-    (
-      lowerRedYellowMask == 1.0 &&
-      abs(xBackStripe - 1.0/nStripes) < tolerance
-    )
-  ) {
-    color.r = 1.0;
-  } else if (
-    (
-      upperRedYellowMask == 1.0 &&
-      abs(xForwardStripe - 1.0/nStripes) < tolerance
-    ) ||
-    (
-      lowerRedYellowMask == 1.0 &&
-      abs(xBackStripe - 0.0/nStripes) < tolerance
-    )
-  ) {
-    color.r = 1.0;
-    color.g = 1.0;
+  if (upperRedYellowMask == 1.0) {
+
+    if (stripeForward == 0.0) {
+      color.rgb = vec3(1.0, 0.0, 0.0); // Red
+    } else {
+      color.rgb = vec3(1.0, 1.0, 0.0); // Yellow
+    }
+
+  } else if (lowerRedYellowMask == 1.0) {
+
+    if (stripeBack == 0.0) {
+      color.rgb = vec3(1.0, 0.0, 0.0); // Red
+    } else {
+      color.rgb = vec3(1.0, 1.0, 0.0); // Yellow
+    }
+
   }
 
   // Black/Yellow stripes
@@ -91,77 +88,45 @@ void main() {
   float lowerBlackYellowBound = lowerBlackYellowSlope*(vTexCoord.x) + 0.655;
   // Create the mask for the top of the Black/Yellow stripes
   float upperBlackYellowMask = 0.0;
-  if (vTexCoord.y > upperBlackYellowBound && vTexCoord.y < midBlackYellowBound) {
+  if (
+    vTexCoord.y > upperBlackYellowBound &&
+    vTexCoord.y < midBlackYellowBound
+  ) {
     upperBlackYellowMask = 1.0;
   }
   // Create the mask for the bottom of the Black/Yellow stripes
   float lowerBlackYellowMask = 0.0;
-  if (vTexCoord.y > midBlackYellowBound && vTexCoord.y < lowerBlackYellowBound) {
+  if (
+    vTexCoord.y > midBlackYellowBound &&
+    vTexCoord.y < lowerBlackYellowBound
+  ) {
     lowerBlackYellowMask = 1.0;
   }
   // Replace pixels for Black/Yellow stripes
   if (
-    (
-      upperBlackYellowMask == 1.0 &&
-      abs(xForwardStripe - 0.0/nStripes) < tolerance
-    ) ||
-    (
-      lowerBlackYellowMask == 1.0 &&
-      abs(xBackStripe - 1.0/nStripes) < tolerance
-    )
+    vTexCoord.y > midBlackYellowBound &&
+    vTexCoord.y < lowerBlackYellowBound
   ) {
-    color.rgb = vec3(0.0);
-  } else if (
-    (
-      upperBlackYellowMask == 1.0 &&
-      abs(xForwardStripe - 1.0/nStripes) < tolerance
-    ) ||
-    (
-      lowerBlackYellowMask == 1.0 &&
-      abs(xBackStripe - 0.0/nStripes) < tolerance
-    )
-  ) {
-    color.rg = vec2(1.0);
+    lowerBlackYellowMask = 1.0;
   }
 
-  // // Replace pixels for Red/Yellow stripes
-  // if (
-  //   upperRedYellowMask == 1.0 &&
-  //   abs(xBackStripe - 0.0/nStripes) < tolerance
-  // ) {
-  //   color.r = 1.0;
-  // } else if (
-  //   upperRedYellowMask == 1.0 &&
-  //   abs(xBackStripe - 1.0/nStripes) < tolerance
-  // ) {
-  //   color.r = 1.0;
-  //   color.g = 1.0;
-  // }
+  if (upperBlackYellowMask == 1.0) {
 
-  // Replace pixels for Black/Yellow stripes
-  if (
-    upperBlackYellowMask == 1.0 &&
-    abs(xForwardStripe - 0.0/nStripes) < tolerance
-  ) {
-    color.rgb = vec3(0.0);
-  } else if (
-    upperBlackYellowMask == 1.0 &&
-    abs(xForwardStripe - 1.0/nStripes) < tolerance
-  ) {
-    color.rg = vec2(1.0);
+    if (stripeForward == 0.0) {
+      color.rgb = vec3(0.0, 0.0, 0.0); // Black
+    } else {
+      color.rgb = vec3(1.0, 1.0, 0.0); // Yellow
+    }
+
+  } else if (lowerBlackYellowMask == 1.0) {
+
+    if (stripeBack == 0.0) {
+      color.rgb = vec3(0.0, 0.0, 0.0); // Black
+    } else {
+      color.rgb = vec3(1.0, 1.0, 0.0); // Yellow
+    }
+
   }
-
-  // if (
-  //   upperBlackYellowMask == 1.0 &&
-  //   abs(xBackStripe - 0.0/nStripes) < tolerance
-  // ) {
-  //   color.rgb = vec3(0.0);
-  // } else if (
-  //   upperBlackYellowMask == 1.0 &&
-  //   abs(xBackStripe - 1.0/nStripes) < tolerance
-  // ) {
-  //   color.rg = vec2(1.0);
-  // }
 
   gl_FragColor = vec4(color, 1.0);
 }
