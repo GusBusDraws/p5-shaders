@@ -8,6 +8,7 @@ let startTime;
 let w = 800;
 let h = 600;
 // Masking shader
+let viewSliders = false;
 let names = [
   "uLowerLuminance",  "uUpperLuminance",
   "uLowerRed",        "uUpperRed",
@@ -19,8 +20,8 @@ let names = [
 ];
 // Animation
 let saveAnimation = false;
-let animationName = "no-entry-wip-2-black.gif";
-let nSeconds = 5;
+let animationName = "no-entry-wip-4-bands.gif";
+let nSeconds = 6;
 
 function resetSketch() {
   frameCount = 1;
@@ -42,7 +43,7 @@ function resetSketch() {
 
 async function setup() {
   let canvas = createCanvas(w, h, WEBGL);
-  canvas.parent("main-container")
+  canvas.parent("canvas")
   pixelDensity(1);
   frameRate(10);
 
