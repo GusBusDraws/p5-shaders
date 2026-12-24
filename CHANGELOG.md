@@ -1,5 +1,8 @@
 # Changes
 
+## 2026-12-24
+- Move sliders to the right side of the canvas
+
 ## 2026-12-23
 - Add `hsvToRgb()` to `shaders/utils.glsl`
 - Add `posterize()` to `shaders/utils.glsl`
