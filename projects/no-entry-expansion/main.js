@@ -20,7 +20,7 @@ let names = [
 ];
 // Animation
 let saveAnimation = false;
-let animationName = "no-entry-wip-4-bands.gif";
+let animationName = "no-entry-wip-5-stripes-aligned.gif";
 let nSeconds = 6;
 
 function resetSketch() {

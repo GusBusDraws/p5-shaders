@@ -4,6 +4,7 @@
 - Move sliders to the right side of the canvas
 - Restrict `no-entry-expansion` stripes to bands on either side of the sign's stripes
 - Rearrange `no-entry-expansion/pattern.glsl` and add WIP backward facing stripes to the bands
+- Align forward and backward stripes in `no-entry-expansion/pattern.glsl` with an offset
 
 ## 2026-12-23
 - Add `hsvToRgb()` to `shaders/utils.glsl`

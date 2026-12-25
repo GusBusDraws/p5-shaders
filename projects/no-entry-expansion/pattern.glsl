@@ -41,6 +41,8 @@ void main() {
   float upperRedYellowBound = upperRedYellowSlope*(vTexCoord.x) + 0.3955;
   float midRedYellowSlope = -0.016;
   float midRedYellowBound = midRedYellowSlope*(vTexCoord.x) + 0.425;
+  float midRedYellowPixelY = midRedYellowBound * uHeight;
+  float offsetRedYellow = midRedYellowPixelY / colorWidth;
   float lowerRedYellowSlope = -0.017;
   float lowerRedYellowBound = lowerRedYellowSlope*(vTexCoord.x) + 0.457;
   // Create the mask for the top of the Red Yellow stripes
@@ -60,6 +62,12 @@ void main() {
     lowerRedYellowMask = 1.0;
   }
   // Replace pixels for Red/Yellow stripes
+  float coordBackwardRedYellow = (
+    pixelCoord.x - 0.5 * pixelCoord.y
+    + midRedYellowPixelY
+    - uFrame
+  ) / colorWidth;
+  float stripeBackRedYellow = mod(floor(coordBackwardRedYellow), nStripes);
   if (upperRedYellowMask == 1.0) {
 
     if (stripeForward == 0.0) {
@@ -70,7 +78,7 @@ void main() {
 
   } else if (lowerRedYellowMask == 1.0) {
 
-    if (stripeBack == 0.0) {
+    if (stripeBackRedYellow == 0.0) {
       color.rgb = vec3(1.0, 0.0, 0.0); // Red
     } else {
       color.rgb = vec3(1.0, 1.0, 0.0); // Yellow
@@ -84,6 +92,8 @@ void main() {
   float upperBlackYellowBound = upperBlackYellowSlope*(vTexCoord.x) + 0.587;
   float midBlackYellowSlope = -0.0340;
   float midBlackYellowBound = midBlackYellowSlope*(vTexCoord.x) + 0.625;
+  float midBlackYellowPixelY = midBlackYellowBound * uHeight;
+  float offsetBlackYellow = midBlackYellowPixelY / colorWidth;
   float lowerBlackYellowSlope = -0.045;
   float lowerBlackYellowBound = lowerBlackYellowSlope*(vTexCoord.x) + 0.655;
   // Create the mask for the top of the Black/Yellow stripes
@@ -103,6 +113,12 @@ void main() {
     lowerBlackYellowMask = 1.0;
   }
   // Replace pixels for Black/Yellow stripes
+  float coordBackwardBlackYellow = (
+    pixelCoord.x - 0.5 * pixelCoord.y
+    + midBlackYellowPixelY
+    - uFrame
+  ) / colorWidth;
+  float stripeBackBlackYellow = mod(floor(coordBackwardBlackYellow), nStripes);
   if (
     vTexCoord.y > midBlackYellowBound &&
     vTexCoord.y < lowerBlackYellowBound
@@ -120,7 +136,7 @@ void main() {
 
   } else if (lowerBlackYellowMask == 1.0) {
 
-    if (stripeBack == 0.0) {
+    if (stripeBackBlackYellow == 0.0) {
       color.rgb = vec3(0.0, 0.0, 0.0); // Black
     } else {
       color.rgb = vec3(1.0, 1.0, 0.0); // Yellow
