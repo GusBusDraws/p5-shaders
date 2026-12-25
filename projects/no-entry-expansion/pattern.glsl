@@ -25,15 +25,16 @@ void main() {
   // --------------------------
   vec2 pixelCoord = vTexCoord * vec2(uWidth, uHeight);
   // Forward stripe
+  float forwardDirection;
+  if (vTexCoord.x < 0.5) {
+    forwardDirection = 1.0;
+  } else {
+    forwardDirection = -1.0;
+  }
   float xForward = (
-    pixelCoord.x + 0.5 * pixelCoord.y - uFrame
+    pixelCoord.x + 0.5 * pixelCoord.y + forwardDirection*uFrame
   ) / colorWidth;
   float stripeForward = mod(floor(xForward), nStripes);
-  // Backwards stripe
-  float xBack = (
-    pixelCoord.x - 0.5 * pixelCoord.y - uFrame
-  ) / colorWidth;
-  float stripeBack = mod(floor(xBack), nStripes);
 
   // Red/Yellow stripes
   // ------------------
@@ -46,29 +47,51 @@ void main() {
   float lowerRedYellowSlope = -0.017;
   float lowerRedYellowBound = lowerRedYellowSlope*(vTexCoord.x) + 0.457;
   // Create the mask for the top of the Red Yellow stripes
-  float upperRedYellowMask = 0.0;
+  float forwardRedYellowMask = 0.0;
   if (
-    vTexCoord.y > upperRedYellowBound &&
-    vTexCoord.y < midRedYellowBound
+    (
+      vTexCoord.x < 0.5 &&
+      vTexCoord.y > upperRedYellowBound &&
+      vTexCoord.y < midRedYellowBound
+    ) ||
+    (
+      vTexCoord.x > 0.5 &&
+      vTexCoord.y > midRedYellowBound &&
+      vTexCoord.y < lowerRedYellowBound
+    )
   ) {
-    upperRedYellowMask = 1.0;
+    forwardRedYellowMask = 1.0;
   }
   // Create the mask for the bottom of the Red Yellow stripes
-  float lowerRedYellowMask = 0.0;
+  float backRedYellowMask = 0.0;
   if (
-    vTexCoord.y > midRedYellowBound &&
-    vTexCoord.y < lowerRedYellowBound
+    (
+      vTexCoord.x < 0.5 &&
+      vTexCoord.y > midRedYellowBound &&
+      vTexCoord.y < lowerRedYellowBound
+    ) ||
+    (
+      vTexCoord.x > 0.5 &&
+      vTexCoord.y > upperRedYellowBound &&
+      vTexCoord.y < midRedYellowBound
+    )
   ) {
-    lowerRedYellowMask = 1.0;
+    backRedYellowMask = 1.0;
   }
   // Replace pixels for Red/Yellow stripes
+  float backDirectionRY;
+  if (vTexCoord.x < 0.5) {
+    backDirectionRY = 1.0;
+  } else {
+    backDirectionRY = -1.0;
+  }
   float coordBackwardRedYellow = (
     pixelCoord.x - 0.5 * pixelCoord.y
     + midRedYellowPixelY
-    - uFrame
+    + backDirectionRY*uFrame
   ) / colorWidth;
   float stripeBackRedYellow = mod(floor(coordBackwardRedYellow), nStripes);
-  if (upperRedYellowMask == 1.0) {
+  if (forwardRedYellowMask == 1.0) {
 
     if (stripeForward == 0.0) {
       color.rgb = vec3(1.0, 0.0, 0.0); // Red
@@ -76,7 +99,7 @@ void main() {
       color.rgb = vec3(1.0, 1.0, 0.0); // Yellow
     }
 
-  } else if (lowerRedYellowMask == 1.0) {
+  } else if (backRedYellowMask == 1.0) {
 
     if (stripeBackRedYellow == 0.0) {
       color.rgb = vec3(1.0, 0.0, 0.0); // Red
@@ -94,39 +117,56 @@ void main() {
   float midBlackYellowBound = midBlackYellowSlope*(vTexCoord.x) + 0.625;
   float midBlackYellowPixelY = midBlackYellowBound * uHeight;
   float offsetBlackYellow = midBlackYellowPixelY / colorWidth;
-  float lowerBlackYellowSlope = -0.045;
+  float lowerBlackYellowSlope = -0.04;
   float lowerBlackYellowBound = lowerBlackYellowSlope*(vTexCoord.x) + 0.655;
   // Create the mask for the top of the Black/Yellow stripes
-  float upperBlackYellowMask = 0.0;
+  float forwardBlackYellowMask = 0.0;
+  float xMidBY = 0.5;
   if (
-    vTexCoord.y > upperBlackYellowBound &&
-    vTexCoord.y < midBlackYellowBound
+    (
+      vTexCoord.x < xMidBY &&
+      vTexCoord.y > upperBlackYellowBound &&
+      vTexCoord.y < midBlackYellowBound
+    ) ||
+    (
+      vTexCoord.x > xMidBY &&
+      vTexCoord.y > midBlackYellowBound &&
+      vTexCoord.y < lowerBlackYellowBound
+    )
   ) {
-    upperBlackYellowMask = 1.0;
+    forwardBlackYellowMask = 1.0;
   }
   // Create the mask for the bottom of the Black/Yellow stripes
-  float lowerBlackYellowMask = 0.0;
+  float backBlackYellowMask = 0.0;
   if (
-    vTexCoord.y > midBlackYellowBound &&
-    vTexCoord.y < lowerBlackYellowBound
+    (
+      vTexCoord.x < xMidBY &&
+      vTexCoord.y > midBlackYellowBound &&
+      vTexCoord.y < lowerBlackYellowBound
+    ) ||
+    (
+      vTexCoord.x > xMidBY &&
+      vTexCoord.y > upperBlackYellowBound &&
+      vTexCoord.y < midBlackYellowBound
+    )
   ) {
-    lowerBlackYellowMask = 1.0;
+    backBlackYellowMask = 1.0;
   }
   // Replace pixels for Black/Yellow stripes
+  float backDirectionBY;
+  if (vTexCoord.x < xMidBY) {
+    backDirectionBY = 1.0;
+  } else {
+    backDirectionBY = -1.0;
+  }
   float coordBackwardBlackYellow = (
     pixelCoord.x - 0.5 * pixelCoord.y
     + midBlackYellowPixelY
-    - uFrame
+    + backDirectionBY*uFrame
   ) / colorWidth;
   float stripeBackBlackYellow = mod(floor(coordBackwardBlackYellow), nStripes);
-  if (
-    vTexCoord.y > midBlackYellowBound &&
-    vTexCoord.y < lowerBlackYellowBound
-  ) {
-    lowerBlackYellowMask = 1.0;
-  }
 
-  if (upperBlackYellowMask == 1.0) {
+  if (forwardBlackYellowMask == 1.0) {
 
     if (stripeForward == 0.0) {
       color.rgb = vec3(0.0, 0.0, 0.0); // Black
@@ -134,7 +174,7 @@ void main() {
       color.rgb = vec3(1.0, 1.0, 0.0); // Yellow
     }
 
-  } else if (lowerBlackYellowMask == 1.0) {
+  } else if (backBlackYellowMask == 1.0) {
 
     if (stripeBackBlackYellow == 0.0) {
       color.rgb = vec3(0.0, 0.0, 0.0); // Black

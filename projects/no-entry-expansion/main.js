@@ -20,7 +20,7 @@ let names = [
 ];
 // Animation
 let saveAnimation = false;
-let animationName = "no-entry-wip-5-stripes-aligned.gif";
+let animationName = "no-entry-wip-6-bidirectional.gif";
 let nSeconds = 6;
 
 function resetSketch() {
@@ -121,7 +121,7 @@ function draw() {
   pattern.begin()
   clear();
   shader(patternShader);
-  patternShader.setUniform("uFrame", frameCount);
+  patternShader.setUniform("uFrame", 2*frameCount);
   patternShader.setUniform("uWidth", w);
   patternShader.setUniform("uHeight", h);
   patternShader.setUniform("uTexturePhoto", img);
