@@ -1,0 +1,89 @@
+varying vec2 vTexCoord;
+uniform vec2 uResolution;
+uniform float uFrame;
+uniform float uCellSize;
+uniform vec2 uCellShift;
+uniform float uSeed;
+uniform float uSeedDensity;
+uniform float uEvolutionDensity;
+uniform sampler2D uPreviousFrame;
+
+
+float getNeighboringCell(int x, int y) {
+  vec2 cellOffset = vec2(float(x), float(y));
+
+  // Grid dimensions
+  vec2 gridSize = uResolution;
+
+  // Find current cell and neighboring cell
+  vec2 cell = floor(vTexCoord * uResolution) + uCellShift;
+  vec2 neighborCell = cell + cellOffset;
+
+  // Wrap cell coordinates around the grid
+  neighborCell = mod(
+    mod(neighborCell, gridSize) + gridSize,
+    gridSize
+  );
+
+  // Sample the center of the neighboring cell
+  vec2 sampleCoord = (neighborCell + 0.5) / uResolution;
+
+  return texture2D(uPreviousFrame, sampleCoord).r;
+}
+
+
+float applyGameOfLife(float nLivingNeighbors) {
+  float cell = getNeighboringCell(0, 0);
+  bool isLiving = cell > 0.5;
+
+  // Rules for Conway's Game of Life
+  if (isLiving && nLivingNeighbors < 2.0) {
+    // UNDERPOPULATION
+    // Living cells with fewer than two living neighbors die
+    return 0.0;
+  } else if (isLiving && (nLivingNeighbors == 2.0 || nLivingNeighbors == 3.0)) {
+    // SURVIVAL
+    // Living cells with two or three living neighbors live on to the next generation
+    return 1.0;
+  } else if (isLiving && nLivingNeighbors > 3.0) {
+    // OVERPOPULATION
+    // Living cells with more than three living neighbors die
+    return 0.0;
+  } else if (!isLiving && nLivingNeighbors == 3.0) {
+    // REPRODUCTION
+    // Dead cells with exactly three living neighbors becomes a living cell
+    return 1.0;
+  }
+  return 0.0;
+}
+
+
+void main() {
+  float cell;
+  float nLivingNeighbors = (
+    getNeighboringCell(-1, -1) +
+    getNeighboringCell(-1,  0) +
+    getNeighboringCell(-1,  1) +
+    getNeighboringCell( 0, -1) +
+    getNeighboringCell( 0,  1) +
+    getNeighboringCell( 1, -1) +
+    getNeighboringCell( 1,  0) +
+    getNeighboringCell( 1,  1)
+  );
+  vec2 cellCoord = floor(vTexCoord * uResolution);
+  if (float(uFrame) == 1.0) {
+    // Generate a random value per pixel for the first frame
+    cell = randomCell(cellCoord, uSeed, uSeedDensity);
+  } else {
+    cell = float(applyGameOfLife(nLivingNeighbors));
+    float randomChange = randomCell(
+      cellCoord, uSeed, uEvolutionDensity
+    );
+
+    if (nLivingNeighbors >= 1.0 && randomChange == 1.0) {
+      cell = 1.0;
+    }
+  }
+
+  gl_FragColor = vec4(vec3(cell), 1.0);
+}

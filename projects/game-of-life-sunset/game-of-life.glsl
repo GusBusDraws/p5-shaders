@@ -1,34 +1,22 @@
 varying vec2 vTexCoord;
 uniform vec2 uResolution;
-uniform float uTime;
 uniform float uFrame;
 uniform float uCellSize;
+uniform vec2 uCellShift;
 uniform float uSeed;
 uniform float uSeedDensity;
 uniform float uEvolutionDensity;
 uniform sampler2D uPreviousFrame;
 
 
-float randomCell(vec2 uv, float density) {
-  // Convert pixel coordinates into cell coordinates
-  vec2 coord = uv * uResolution;
-  vec2 cell = floor(coord / uCellSize);
-
-  // Seed randomness with time and a random value
-  float seed = random(cell + uSeed);
-
-  // Determine whether the cell should be black or white
-  return step(1.0 - density, seed);
-}
-
-
 float getNeighboringCell(int x, int y) {
   vec2 cellOffset = vec2(float(x), float(y));
-  // Calculate the grid dimensions
-  vec2 gridSize = floor(uResolution / uCellSize);
 
-  // Find the current cell and its neighboring cell
-  vec2 cell = floor(vTexCoord * uResolution / uCellSize);
+  // Grid dimensions
+  vec2 gridSize = uResolution;
+
+  // Find current cell and neighboring cell
+  vec2 cell = floor(vTexCoord * uResolution) + uCellShift;
   vec2 neighborCell = cell + cellOffset;
 
   // Wrap cell coordinates around the grid
@@ -38,29 +26,32 @@ float getNeighboringCell(int x, int y) {
   );
 
   // Sample the center of the neighboring cell
-  vec2 sampleCoord =
-    (neighborCell + 0.5) * uCellSize / uResolution;
+  vec2 sampleCoord = (neighborCell + 0.5) / uResolution;
 
   return texture2D(uPreviousFrame, sampleCoord).r;
 }
 
 
-float next(float nLivingNeighbors) {
+float applyGameOfLife(float nLivingNeighbors) {
   float cell = getNeighboringCell(0, 0);
   bool isLiving = cell > 0.5;
 
   // Rules for Conway's Game of Life
   if (isLiving && nLivingNeighbors < 2.0) {
-    // Living cells with fewer than two isLiving neighbours die, as if by underpopulation
+    // UNDERPOPULATION
+    // Living cells with fewer than two living neighbors die
     return 0.0;
   } else if (isLiving && (nLivingNeighbors == 2.0 || nLivingNeighbors == 3.0)) {
-    // Living cells with two or three isLiving neighbours is_living to the next generation
+    // SURVIVAL
+    // Living cells with two or three living neighbors live on to the next generation
     return 1.0;
   } else if (isLiving && nLivingNeighbors > 3.0) {
-    // Living cells with more than three isLiving neighbours dies, as if by overpopulation
+    // OVERPOPULATION
+    // Living cells with more than three living neighbors die
     return 0.0;
   } else if (!isLiving && nLivingNeighbors == 3.0) {
-    // Living cells with exactly three isLiving neighbours become a is_living cell, as if by reproduction
+    // REPRODUCTION
+    // Dead cells with exactly three living neighbors becomes a living cell
     return 1.0;
   }
   return 0.0;
@@ -79,12 +70,16 @@ void main() {
     getNeighboringCell( 1,  0) +
     getNeighboringCell( 1,  1)
   );
+  vec2 cellCoord = floor(vTexCoord * uResolution);
   if (float(uFrame) == 1.0) {
     // Generate a random value per pixel for the first frame
-    cell = randomCell(vTexCoord, uSeedDensity);
+    cell = randomCell(cellCoord, uSeed, uSeedDensity);
   } else {
-    cell = float(next(nLivingNeighbors));
-    float randomChange = randomCell(vTexCoord, uEvolutionDensity);
+    cell = float(applyGameOfLife(nLivingNeighbors));
+    float randomChange = randomCell(
+      cellCoord, uSeed, uEvolutionDensity
+    );
+
     if (nLivingNeighbors >= 1.0 && randomChange == 1.0) {
       cell = 1.0;
     }

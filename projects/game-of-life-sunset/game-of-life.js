@@ -1,24 +1,29 @@
 let golShader;
+let edgesShader;
 let lastState;
 let nextState;
 let startTime;
 let w = 800;
 let h = 600;
 // Game of Life parameters
-let generationInterval = 10; // milliseconds
-let lastGenerationTime = 0;
+let generationInterval = 1; // frames
+let lastGenerationFrame = 1;
+let pulseInterval = 15*generationInterval; // frames
+let lastPulseFrame = 1;
 let generation = 0;
-let cellSize = 1.75;
+let cellSize = 4;
+let cellShift = [-1.0, 1.0];
 let seed;
-let seedDensity = 0.15;
-let evolutionDensity = 0.005; // Keep a balanced amount of living cells
+let seedDensity = 0.0;
+let edgeDensity = 0.85;
+let evolutionDensity = 0.00; // Keep a balanced amount of living cells
 let gridWidth = w / cellSize;
 let gridHeight = h / cellSize;
 let nColors = 5;
 let palette;
 // Animation
 let saveAnimation = false;
-let animationName = "gol-sunset-wip-5-evolution.gif";
+let animationName = "gol-sunset-pulse-4-0-85.gif";
 let nSeconds = 10;
 
 function resetSketch() {
@@ -27,6 +32,7 @@ function resetSketch() {
   // Reset generation tracking
   generation = 0;
   lastGenerationTime = 0;
+  lastPulseTime = 0;
 
   // Clear both Game of Life framebuffers
   lastState.begin();
@@ -41,7 +47,7 @@ function resetSketch() {
 async function setup() {
   createCanvas(w, h, WEBGL);
   pixelDensity(1);
-  frameRate(30);
+  frameRate(10);
 
   // Create framebuffers
   lastState = createFramebuffer({
@@ -68,6 +74,7 @@ async function setup() {
   let utilsLines = await loadStrings("./shaders/utils.glsl");
   let golLines = await loadStrings("./projects/game-of-life-sunset/game-of-life.glsl");
   let recolorLines = await loadStrings("./projects/game-of-life-sunset/recolor-gol.glsl");
+  let edgesLines = await loadStrings("./projects/game-of-life-sunset/edges-to-gol.glsl");
   let fragHeader = `
 precision highp float;
 #define MAX_COLORS ${nColors}
@@ -75,6 +82,10 @@ precision highp float;
   golShader = createShader(
     vertLines.join("\n"),
     fragHeader + "\n" + utilsLines.join("\n") + "\n" + golLines.join("\n"),
+  );
+  edgesShader = createShader(
+    vertLines.join("\n"),
+    fragHeader + "\n" + utilsLines.join("\n") + "\n" + edgesLines.join("\n"),
   );
   recolorShader = createShader(
     vertLines.join("\n"),
@@ -89,19 +100,18 @@ precision highp float;
 }
 
 function draw() {
-  let currentTime = millis();
   // Only calculate a new generation when the interval has elapsed
   if (
-    generation === 0 ||
-    currentTime - lastGenerationTime >= generationInterval
+    frameCount > 1 ||
+    frameCount - lastGenerationFrame >= generationInterval
   ) {
     nextState.begin();
     clear();
     shader(golShader);
     golShader.setUniform("uFrame", frameCount);
     golShader.setUniform('uResolution', [gridWidth, gridHeight]);
-    golShader.setUniform('uTime', currentTime);
     golShader.setUniform('uCellSize', cellSize);
+    golShader.setUniform("uCellShift", cellShift);
     golShader.setUniform('uSeed', random(1));
     golShader.setUniform('uSeedDensity', seedDensity);
     golShader.setUniform('uEvolutionDensity', evolutionDensity);
@@ -111,12 +121,40 @@ function draw() {
     resetShader();
     nextState.end();
 
+    // Swap framebuffers
     let temp = lastState;
     lastState = nextState;
     nextState = temp;
 
     generation++;
-    lastGenerationTime = currentTime;
+    lastGenerationFrame = frameCount;
+  }
+
+  if (
+    frameCount === 1 ||
+    frameCount - lastPulseFrame >= pulseInterval
+  ) {
+    nextState.begin();
+    clear();
+    shader(edgesShader);
+    edgesShader.setUniform("uFrame", frameCount);
+    edgesShader.setUniform('uResolution', [gridWidth, gridHeight]);
+    edgesShader.setUniform('uCellSize', cellSize);
+    edgesShader.setUniform('uSeed', random(1));
+    edgesShader.setUniform('uEdgeDensity', edgeDensity);
+    edgesShader.setUniform("uTextureSunset", imgSunset);
+    edgesShader.setUniform('uPreviousFrame', lastState);
+    noStroke();
+    rect(-width/2, -height/2, width, height);
+    resetShader();
+    nextState.end();
+
+    // Swap framebuffers
+    let temp = lastState;
+    lastState = nextState;
+    nextState = temp;
+
+    lastPulseFrame = frameCount;
   }
 
   recolored.begin()
@@ -132,5 +170,5 @@ function draw() {
   recolored.end()
 
   image(recolored, -width/2, -height/2, width, height);
-  // image(lastState, -width/2, -height/2, width, height);
+  // image(nextState, -width/2, -height/2, width, height);
 }
