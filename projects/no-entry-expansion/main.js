@@ -20,7 +20,7 @@ let names = [
 ];
 // Animation
 let saveAnimation = false;
-let animationName = "no-entry-wip-6-bidirectional.gif";
+let animationName = "no-entry-wip-7-solid.gif";
 let nSeconds = 6;
 
 function resetSketch() {

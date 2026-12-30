@@ -56,6 +56,11 @@ void main() {
     maskLum * maskRed * maskGreen * maskBlue *
     maskHue * maskSaturation * maskValue
   );
+
+  if (vTexCoord.x > 0.35 && vTexCoord.x < 0.7) {
+    alpha = 1.0;
+  }
+
   gl_FragColor = vec4(texelPhoto.rgb, alpha);
   // gl_FragColor = vec4(texelPhoto.rgb, 0.5);
 }
